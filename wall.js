@@ -96,8 +96,14 @@ if(still){kick=()=>draw(0,true);addEventListener('resize',kick)}
 else{const loop=t=>{requestAnimationFrame(loop);if(t-last<30)return;last=t;draw(t)};requestAnimationFrame(loop)}
 }else set();
 
-if($('gb'))$('gb').onsubmit=async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button'),m=f.message.value.trim();if(!m)return;
-  const ok=()=>{f.reset();$('sent').textContent='Got it. Thank you for stopping by.'};if(f._honey.value)return ok();b.disabled=true;$('sent').textContent='Sending…';
-  try{const q=await fetch(f.action.replace('.co/','.co/ajax/'),{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({message:m,_subject:'A note in your guestbook',_captcha:'false'})});if(String((await q.json()).success)!=='true')throw 0;ok()}
-  catch(x){$('sent').textContent='That didn’t go through. Email me instead?'}b.disabled=false};
+// The guestbook. FormData needs no preflight, so a slow FormSubmit is waited on once, not twice. The note is never cleared until it is confirmed.
+if($('gb'))$('gb').onsubmit=async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button'),s=$('sent'),m=f.message.value.trim();if(!m||b.disabled)return;
+  const ok=()=>{f.reset();s.textContent='Got it. Thank you for stopping by.'};if(f._honey.value)return ok();
+  const d=new FormData;d.append('message',m);d.append('_subject','A note in your guestbook');d.append('_captcha','false');
+  const stop=new AbortController,slow=setTimeout(()=>s.textContent='Still sending. The mail is slow today.',8000),end=setTimeout(()=>stop.abort(),60000);
+  b.disabled=true;s.textContent='Sending…';
+  try{const q=await fetch(f.action.replace('.co/','.co/ajax/'),{method:'POST',headers:{Accept:'application/json'},body:d,signal:stop.signal});if(String((await q.json()).success)!=='true')throw 0;ok()}
+  catch(x){const a=document.createElement('a');a.href='mailto:'+f.action.split('/').pop()+'?subject='+encodeURIComponent('A note for your guestbook')+'&body='+encodeURIComponent(m);a.textContent='Email it to me instead';
+    s.replaceChildren(stop.signal.aborted?'I can’t tell if that went through. ':'That didn’t go through. ',a)}
+  finally{clearTimeout(slow);clearTimeout(end);b.disabled=false}};
 }

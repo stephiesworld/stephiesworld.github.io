@@ -71,7 +71,8 @@ h3{text-wrap:balance}
 form{display:flex;gap:20px;border-bottom:1px solid var(--ink)}
 form input[name=message]{flex:1;font:300 clamp(28px,3.6vw,50px)/1.2 Playfair,Didot,serif;color:var(--ink);background:none;border:0;border-radius:0;padding:8px 0}
 form input::placeholder{color:var(--ink);opacity:.78}
-form button{font-weight:650;white-space:nowrap}
+form button{font-weight:650;white-space:nowrap}form button:disabled{opacity:.45;cursor:default}
+form input[name=message]:focus-visible{outline:0}form:has(input:focus-visible){box-shadow:0 2px 0 var(--ink)}
 .trap{position:absolute;left:-9999px}
 #sent{min-height:1.5em;margin-top:10px}
 footer{display:flex;flex-wrap:wrap;gap:8px 28px;padding-bottom:34px}
