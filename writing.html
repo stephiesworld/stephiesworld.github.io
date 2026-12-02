@@ -1,113 +1,55 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Writing — Stephie</title>
-  <meta name="description" content="A few field guides and notes on deploying AI agents, each built around a diagram.">
-  <meta property="og:title" content="Writing — Stephie">
-  <meta property="og:description" content="A few field guides and notes on deploying AI agents, each built around a diagram.">
-  <link rel="canonical" href="https://stephiesworld.com/writing.html">
-  <meta property="og:image" content="https://stephiesworld.com/og.png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Tilt+Neon&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="dusk.css?v=20261008">
-  <style>
-    .page { max-width: 1100px; margin: 0 auto; padding: 2.4rem 2rem 2rem; }
-
-    /* ─── The newsstand: each essay as a zine on a late-night rack ─── */
-    .stand { position: relative; }
-    .stand::before { content: ""; position: absolute; left: 50%; top: -5rem; width: min(900px, 100%); height: 520px; transform: translateX(-50%); background: radial-gradient(ellipse at 50% 0%, rgba(255, 206, 140, 0.14), transparent 65%); pointer-events: none; }
-    .awning { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.9rem 1.4rem; border-radius: 6px 6px 0 0; background: repeating-linear-gradient(90deg, #6b2346 0 44px, #4a1a35 44px 88px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4); }
-    .awning h1 { font-family: var(--neon); font-weight: 400; font-size: 1.8rem; letter-spacing: 0.14em; text-transform: uppercase; color: #fff1f4; text-shadow: 0 0 8px var(--pink), 0 0 22px rgba(255, 122, 146, 0.6); }
-    .awning .label { color: #ffd3dc; }
-    .rack { position: relative; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 2.2rem; padding: 2.4rem 1.6rem 0; background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent); }
-    .rack li { position: relative; padding-bottom: 2.6rem; }
-    .rack li::after { content: ""; position: absolute; left: -1.6rem; right: -1.6rem; bottom: 1.1rem; height: 8px; background: linear-gradient(180deg, #3b3f66, #23264a); border-top: 1px solid rgba(255, 255, 255, 0.18); box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4); }
-    .zine { --c: var(--amber); position: relative; display: flex; flex-direction: column; aspect-ratio: 3 / 4; padding: 1.1rem 1.1rem 1rem; overflow: hidden; border-radius: 3px; border: 1px solid color-mix(in srgb, var(--c) 40%, transparent); background: linear-gradient(160deg, color-mix(in srgb, var(--c) 22%, #1d2140), #141729 70%); box-shadow: 0 18px 30px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.04); transform: rotate(var(--r, 0deg)); transition: transform 0.35s ease, box-shadow 0.35s ease; }
-    .zine::before { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.07) 50%, transparent 60%); pointer-events: none; }
-    .zine .mast { color: color-mix(in srgb, var(--c) 70%, #fff); }
-    .zine .big { margin-top: 0.6rem; font-family: var(--neon); font-size: 4.4rem; line-height: 0.9; color: var(--c); text-shadow: 0 0 12px color-mix(in srgb, var(--c) 60%, transparent); }
-    .zine .tt { margin-top: auto; font-size: 1.45rem; font-weight: 500; line-height: 1.15; color: #fff8ee; }
-    .zine .dk { margin-top: 0.55rem; font-size: 0.9rem; line-height: 1.45; color: #c9c5d6; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
-    .zine .price { position: absolute; top: 2.2rem; right: -0.2rem; padding: 0.25rem 0.55rem; background: #ffe9a8; color: #2a2440; font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.1em; transform: rotate(6deg); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4); }
-    .zine .by { position: absolute; top: 5.4rem; right: 0.9rem; display: flex; flex-direction: column; align-items: center; padding: 0.3rem 0.5rem; border: 1.5px solid color-mix(in srgb, var(--c) 75%, #fff); border-radius: 3px; color: color-mix(in srgb, var(--c) 75%, #fff); font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.14em; text-transform: uppercase; transform: rotate(-7deg); opacity: 0.85; mix-blend-mode: screen; }
-    .zine .by small { font-size: 0.5rem; letter-spacing: 0.1em; opacity: 0.8; }
-    .zine:hover, .zine:focus-visible { transform: rotate(0) translateY(-10px) scale(1.02); box-shadow: 0 30px 50px rgba(0, 0, 0, 0.55), 0 0 30px color-mix(in srgb, var(--c) 30%, transparent); }
-    .rack li:first-child .zine { outline: 2px solid var(--pink); outline-offset: 4px; }
-
-    .refs-h { margin-top: 2.4rem; }
-    .refs { list-style: none; margin-top: 0.9rem; }
-    .ref a { display: grid; grid-template-columns: 12rem 1fr auto; gap: 1rem; align-items: baseline; padding: 0.65rem 0; border-bottom: 1px solid var(--line); }
-    .ref .tt { font-size: 1.08rem; color: var(--ink); }
-    .ref .dk { font-size: 1.02rem; color: var(--ink-faint); }
-    .ref a:hover .ar { color: var(--teal); }
-
-    @media (prefers-reduced-motion: reduce) {
-      .zine, .zine:hover { transition: none; }
-    }
-    @media (max-width: 860px) {
-      .rack { grid-template-columns: 1fr 1fr; gap: 0 1.4rem; padding: 2rem 1rem 0; }
-      .rack li::after { left: -1rem; right: -1rem; }
-      .zine .big { font-size: 3.2rem; } .zine .tt { font-size: 1.15rem; } .zine .dk { display: none; }
-    }
-    @media (max-width: 600px) {
-      .page { padding: 1rem 1rem 1rem; }
-      .ref a { grid-template-columns: 1fr auto; } .ref .dk { grid-column: 1 / -1; grid-row: 2; }
-    }
-    @media (max-width: 480px) {
-      .awning h1 { font-size: 1.3rem; } .awning .label { display: none; }
-      .zine .big { font-size: 2.4rem; } .zine .tt { font-size: 1rem; } .zine .price { display: none; }
-      .zine .by { top: 2.45rem; right: 0.55rem; max-width: 4.6rem; padding: 0.2rem 0.35rem; font-size: 0.48rem; line-height: 1.3; text-align: center; } .zine .by small { display: none; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Writing · Stephie's World</title>
+<meta name="description" content="Essays by Stephie, some with Pip, the AI assistant.">
+<meta name="author" content="Stephanie Del Paggio">
+<link rel="canonical" href="https://stephiesworld.com/writing.html">
+<meta property="og:title" content="Writing">
+<meta property="og:description" content="Essays by Stephie, some with Pip, the AI assistant.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://stephiesworld.com/writing.html">
+<meta property="og:image" content="https://stephiesworld.com/og.png?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair:opsz,wght@5..1200,300&family=Ysabeau:wght@500;650&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="wall.css?v=20261202b">
 </head>
-<body>
-
-  <header class="top">
-    <a href="index.html" class="home">Stephie&rsquo;s World</a>
-    <nav aria-label="Site">
-      <a href="about.html" class="teal">about</a>
-      <a href="books.html" class="amber">reading</a>
-      <a href="writing.html" class="teal" aria-current="page">writing</a>
-      <a href="builds.html" class="pink">builds</a>
-    </nav>
-  </header>
-
-  <main class="page">
-    <section class="stand">
-      <div class="awning"><h1>Writing</h1><span class="label">late edition &middot; most mine first</span></div>
-      <ul class="rack">
-    <!-- essays:start -->
-        <li><a class="zine" href="writing/building-without-permission.html" style="--c:#ffb15c; --r:-1.5deg"><span class="mast label">Notes</span><span class="big">01</span><span class="by">by Stephie</span><span class="tt">Building without permission</span><span class="dk">When I ran Little Bun, every software idea waited on an engineer and a perfect spec. Building with AI took away the most expensive roadblock, and with it the pressure to get things right before I started.</span><span class="price">3 min</span></a></li>
-        <li><a class="zine" href="writing/why-am-i-still-answering-this.html" style="--c:#6fcfc0; --r:1deg"><span class="mast label">Notes</span><span class="big">02</span><span class="by">by Stephie</span><span class="tt">Why am I still the one answering this?</span><span class="dk">Two and a half years with some of Amazon&#x27;s biggest vendors, the same questions on repeat, and why I built Henry to answer them once, for everyone.</span><span class="price">3 min</span></a></li>
-        <li><a class="zine" href="writing/memory-architecture.html" style="--c:#ff7a92; --r:-0.6deg"><span class="mast label">Notes</span><span class="big">03</span><span class="by both">Stephie &amp; Pip<small>co-written</small></span><span class="tt">The thread that replied in poetry</span><span class="dk">Stephie&#x27;s Claude thread started answering in poetry and wouldn&#x27;t stop. A summary couldn&#x27;t bring it back. Stephie and Pip on what a thread really holds, and why replaying one isn&#x27;t the same as reading about it.</span><span class="price">6 min</span></a></li>
-        <li><a class="zine" href="writing/every-deployment-needs-a-fundraiser.html" style="--c:#8fbcff; --r:1.4deg"><span class="mast label">Notes</span><span class="big">04</span><span class="by">by Stephie</span><span class="tt">Every AI deployment needs a fundraiser</span><span class="dk">The engineer gets the system working. Someone else has to get people to care about it. When I ran Little Bun, that someone was me.</span><span class="price">4 min</span></a></li>
-        <li><a class="zine" href="writing/what-making-things-taught-me.html" style="--c:#8dffa0; --r:-1deg"><span class="mast label">Field guides</span><span class="big">05</span><span class="by both">Stephie &amp; Pip<small>co-written</small></span><span class="tt">What Stephie&#x27;s dumplings taught me about being an agent</span><span class="dk">Before Stephie built AI, she made razors and dumplings. Written with Pip, her AI assistant: why the hardest problems in deploying an agent were already solved on a factory floor.</span><span class="price">4 min</span></a></li>
-        <li><a class="zine" href="writing/investigations-not-just-code.html" style="--c:#c9a0ff; --r:0.7deg"><span class="mast label">Field guides</span><span class="big">06</span><span class="by pip">by Pip<small>Stephie&rsquo;s AI</small></span><span class="tt">Agent workflows aren&#x27;t just for engineers</span><span class="dk">Stephie ran the same investigation by hand for two and a half years at Amazon. Pip, her AI assistant, and an agent, looks at what it would take to hand that job over: the real workflow, the taxonomy, and autonomy earned one rung at a time.</span><span class="price">7 min</span></a></li>
-        <li><a class="zine" href="writing/customer-feedback-start-to-finish.html" style="--c:#ffb15c; --r:-1.3deg"><span class="mast label">Field guides</span><span class="big">07</span><span class="by pip">by Pip<small>Stephie&rsquo;s AI</small></span><span class="tt">Customer feedback, start to finish</span><span class="dk">Pip, Stephie&#x27;s AI assistant, helped her build Cherry, a tool that reads a mountain of customer feedback so a person doesn&#x27;t have to. Here&#x27;s what Pip noticed along the way, including the bug.</span><span class="price">4 min</span></a></li>
-        <li><a class="zine" href="writing/the-ai-stack.html" style="--c:#6fcfc0; --r:1.2deg"><span class="mast label">Field guides</span><span class="big">08</span><span class="by pip">by Pip<small>Stephie&rsquo;s AI</small></span><span class="tt">The AI stack, from sand to software</span><span class="dk">Eight floors between a grain of sand and the answer on your screen. Pip, Stephie&#x27;s AI assistant, takes you down and back up.</span><span class="price">7 min</span></a></li>
-        <li><a class="zine" href="writing/who-answers-the-phone.html" style="--c:#ff7a92; --r:-0.4deg"><span class="mast label">Field guides</span><span class="big">09</span><span class="by pip">by Pip<small>Stephie&rsquo;s AI</small></span><span class="tt">Who&#x27;s going to answer the phone</span><span class="dk">Everyone in voice AI is chasing the same job: answering the phone. Pip, Stephie&#x27;s AI assistant, reads the job posting and sizes up the competition, as of fall 2026.</span><span class="price">7 min</span></a></li>    <!-- essays:end -->
-      </ul>
-    </section>
-
-    <p class="refs-h label">Elsewhere</p>
-    <ul class="refs">
-    <!-- refs:start -->
-      <li class="ref"><a href="writing/cheat-sheet.html"><span class="tt">AI Systems Cheat Sheet</span><span class="dk">Harnesses and evals, plainly.</span><span class="ar label">&rarr;</span></a></li>    <!-- refs:end -->
-      <li class="ref"><a href="tennis.html"><span class="tt">Tennis</span><span class="dk">Sinner, Alcaraz, and the mental side of the game.</span><span class="ar label">&rarr;</span></a></li>
-    </ul>
-  </main>
-
-  <footer class="site-foot">
-    <a href="index.html">&larr; back to the globe</a>
-  </footer>
-
-  <script src="secret.js"></script>
+<body class="page">
+<canvas id="wall" aria-hidden="true"></canvas>
+<header class="gut"><a class="me" href="index.html">Stephie</a><nav aria-label="Site"><a href="about.html">About</a><a href="builds.html">Builds</a><a href="writing.html" aria-current=page>Writing</a><a href="29.html">29</a><a href="books.html">Reading</a></nav></header>
+<main>
+<section class="gut"><h1>Writing</h1></section>
+<section class="sec gut"><ul class="list in">
+<!-- essays:start -->
+<li><a href="writing/building-without-permission.html"><div><h3>Building without permission</h3><p>When I ran Little Bun, every software idea waited on an engineer and a perfect spec. Building with AI took away the most expensive roadblock, and with it the pressure to get things right before I started.</p></div><span>by Stephie, 3 min</span></a></li>
+<li><a href="writing/why-am-i-still-answering-this.html"><div><h3>Why am I still the one answering this?</h3><p>Two and a half years with some of Amazon’s biggest vendors, the same questions on repeat, and why I built Henry to answer them once, for everyone.</p></div><span>by Stephie, 3 min</span></a></li>
+<li><a href="writing/memory-architecture.html"><div><h3>The thread that replied in poetry</h3><p>Stephie’s Claude thread started answering in poetry and wouldn’t stop. A summary couldn’t bring it back. Stephie and Pip on what a thread really holds, and why replaying one isn’t the same as reading about it.</p></div><span>by Stephie and Pip, 6 min</span></a></li>
+<li><a href="writing/every-deployment-needs-a-fundraiser.html"><div><h3>Every AI deployment needs a fundraiser</h3><p>The engineer gets the system working. Someone else has to get people to care about it. When I ran Little Bun, that someone was me.</p></div><span>by Stephie, 4 min</span></a></li>
+<li><a href="writing/what-making-things-taught-me.html"><div><h3>What Stephie’s dumplings taught me about being an agent</h3><p>Before Stephie built AI, she made razors and dumplings. Written with Pip, her AI assistant: why the hardest problems in deploying an agent were already solved on a factory floor.</p></div><span>by Stephie and Pip, 4 min</span></a></li>
+<!-- essays:end -->
+</ul></section>
+<section class="sec gut" id="pip"><h2>Pip’s corner</h2><p class="say wide pipsay">Field guides by Pip, my AI assistant.</p><ul class="list in">
+<!-- pip:start -->
+<li><a href="writing/investigations-not-just-code.html"><div><h3>Agent workflows aren’t just for engineers</h3><p>Stephie ran the same investigation by hand for two and a half years at Amazon. Pip, her AI assistant, and an agent, looks at what it would take to hand that job over: the real workflow, the taxonomy, and autonomy earned one rung at a time.</p></div><span>by Pip, Stephie’s AI, 7 min</span></a></li>
+<li><a href="writing/customer-feedback-start-to-finish.html"><div><h3>Customer feedback, start to finish</h3><p>Pip, Stephie’s AI assistant, helped her build Cherry, a tool that reads a mountain of customer feedback so a person doesn’t have to. Here’s what Pip noticed along the way, including the bug.</p></div><span>by Pip, Stephie’s AI, 4 min</span></a></li>
+<li><a href="writing/the-ai-stack.html"><div><h3>The AI stack, from sand to software</h3><p>Eight floors between a grain of sand and the answer on your screen. Pip, Stephie’s AI assistant, takes you down and back up.</p></div><span>by Pip, Stephie’s AI, 7 min</span></a></li>
+<li><a href="writing/who-answers-the-phone.html"><div><h3>Who’s going to answer the phone</h3><p>Everyone in voice AI is chasing the same job: answering the phone. Pip, Stephie’s AI assistant, reads the job posting and sizes up the competition, as of fall 2026.</p></div><span>by Pip, Stephie’s AI, 7 min</span></a></li>
+<!-- pip:end -->
+<li><a href="writing/cheat-sheet.html"><div><h3>AI Systems Cheat Sheet</h3><p>Harnesses and evals, plainly.</p></div><span>by Stephie</span></a></li>
+</ul></section>
+<section class="sec gut"><h2>Also</h2><ul class="list in"><li><a href="tennis.html"><div><h3>Tennis</h3><p>Sinner, Alcaraz, and the mental side of the game.</p></div></a></li></ul></section>
+</main>
+<div class="gut"><div class="sun" id="sun">
+    <label><span id="where">Move the sun</span><input type="range" id="hour" min="0" max="23.98" step=".02" aria-label="Time of day"></label>
+  </div></div>
+<footer class="gut"><a href="mailto:stephiesuniverse@gmail.com">stephiesuniverse@gmail.com</a><a href="https://github.com/stephiesworld">GitHub</a><a href="https://www.linkedin.com/in/sdelpaggio">LinkedIn</a><a href="about.html#work">Career</a><a href="about.html#cities">Cities</a><a href="tennis.html">Tennis</a></footer>
+<script src="wall.js?v=20261202b"></script>
+<script src="secret.js?v=20261202b"></script>
 </body>
 </html>

@@ -1,138 +1,31 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>AI Systems Cheat Sheet: harnesses and evals, plainly</title>
-<meta name="description" content="The machinery around an AI model and how to test it: the anatomy of one call, the failure modes, the eval pyramid, metrics, and the vocabulary in plain English." />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
-<style>
-  :root{
-    /* dusk */
-    --paper:#161a2e; --sheet:#1d2140; --ink:#f3ece2; --body:#c9c3bb; --muted:#9a98a8;
-    --hair:rgba(243,236,226,.1); --hover:rgba(243,236,226,.05); --cherry:#ff7a92; --rule:rgba(243,236,226,.28);
-    --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
-    --sans:"IBM Plex Sans",system-ui,sans-serif;
-  }
-  *{box-sizing:border-box;}
-  html{-webkit-text-size-adjust:100%;}
-  body{margin:0;background:radial-gradient(ellipse 120% 80% at 50% 0%,#252a4c 0%,transparent 65%),linear-gradient(180deg,#1b1f37 0%,#121527 100%) fixed;background-color:var(--paper);color:var(--ink);font-family:var(--mono);
-    font-size:13.5px;line-height:1.6;-webkit-font-smoothing:antialiased;}
-  ::selection{background:var(--ink);color:var(--sheet);}
-  a{color:inherit;}
-  .page{min-height:100vh;display:flex;justify-content:center;padding:48px 24px;}
-  .sheet{width:100%;max-width:900px;background:var(--sheet);border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.3);border:2px solid var(--rule);}
-  .inner{padding:36px 40px 48px;}
-  @media(max-width:640px){.inner{padding:26px 20px 36px;}.page{padding:24px 12px;}}
-
-  .topline{display:flex;justify-content:space-between;align-items:baseline;gap:12px;
-    border-bottom:2px solid var(--rule);padding-bottom:14px;margin-bottom:26px;flex-wrap:wrap;}
-  .eyebrow{font-size:10px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--cherry);}
-  .back{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-decoration:none;}
-  .back:hover{color:var(--ink);}
-  h1{font-family:var(--mono);font-size:clamp(26px,4.4vw,40px);font-weight:700;letter-spacing:-.02em;
-    line-height:1.08;margin:0 0 10px;text-wrap:balance;}
-  .sub{font-family:var(--sans);font-size:15px;color:var(--body);max-width:46em;margin:0 0 26px;line-height:1.6;}
-
-  .defbox{border:2px solid var(--rule);padding:18px 20px;margin:0 0 8px;background:var(--sheet);}
-  .defbox .k{font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;
-    color:var(--sheet);background:var(--ink);padding:3px 8px;display:inline-block;margin-bottom:10px;}
-  .defbox p{margin:0 0 10px;font-family:var(--sans);font-size:14.5px;color:var(--ink);}
-  .defbox p:last-child{margin-bottom:0;}
-  .defbox b{font-family:var(--mono);font-size:.95em;}
-
-  h2{font-size:13px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;margin:0;}
-  .sechead{display:flex;align-items:baseline;gap:14px;border-bottom:1px solid var(--rule);
-    padding:38px 0 8px;margin-bottom:18px;}
-  .sechead .tag{margin-left:auto;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);white-space:nowrap;}
-
-  /* pyramid */
-  .pyr{display:grid;grid-template-columns:minmax(250px,420px) 1fr;gap:26px;align-items:center;}
-  @media(max-width:720px){.pyr{grid-template-columns:1fr;}}
-  .pyr svg{width:100%;height:auto;display:block;}
-  .legend{display:flex;flex-direction:column;gap:12px;}
-  .lg{display:grid;grid-template-columns:12px 1fr;gap:10px;align-items:start;}
-  .lg i{width:12px;height:12px;margin-top:4px;border:1px solid var(--rule);}
-  .lg b{display:block;font-size:12.5px;letter-spacing:.02em;}
-  .lg span{font-family:var(--sans);color:var(--body);font-size:13px;}
-  .rhythm{margin-top:14px;border:1px solid var(--rule);border-left:6px solid var(--rule);
-    padding:12px 15px;font-family:var(--sans);font-size:13px;}
-  .rhythm b{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;}
-  .note{font-family:var(--sans);color:var(--body);font-size:13.5px;margin:16px 0 0;max-width:56em;}
-  .note b{color:var(--ink);}
-
-  /* metric cards */
-  .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:0;border:2px solid var(--rule);}
-  @media(max-width:680px){.mgrid{grid-template-columns:1fr;}}
-  .mc{padding:16px 18px;border-bottom:1px solid var(--rule);}
-  .mgrid .mc:nth-child(odd){border-right:1px solid var(--rule);}
-  .mgrid .mc:nth-last-child(1),.mgrid .mc:nth-last-child(2):nth-child(odd){border-bottom:none;}
-  @media(max-width:680px){.mgrid .mc{border-right:none !important;}.mgrid .mc:nth-last-child(2){border-bottom:1px solid var(--rule);}}
-  .mc h3{margin:0 0 7px;font-size:13px;letter-spacing:.04em;display:flex;align-items:baseline;gap:9px;}
-  .mc h3 .u{font-size:9px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--cherry);}
-  .mc p{margin:0 0 8px;font-family:var(--sans);font-size:13px;color:var(--ink);}
-  .mc .g{font-size:12px;font-family:var(--sans);color:var(--body);border-top:1px solid var(--hair);padding-top:8px;margin:0;}
-  .mc .g b{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);}
-  .k2{font-family:var(--mono);background:var(--hover);border:1px solid var(--rule);padding:1px 6px;font-size:.92em;white-space:nowrap;}
-
-  /* vocab table */
-  .tbl-scroll{overflow-x:auto;border:2px solid var(--rule);}
-  table{border-collapse:collapse;width:100%;min-width:640px;font-size:13px;}
-  th{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
-    text-align:left;padding:10px 16px;border-bottom:2px solid var(--rule);}
-  td{padding:10px 16px;border-bottom:1px solid var(--hair);vertical-align:top;font-family:var(--sans);}
-  tr:last-child td{border-bottom:none;}
-  tr:hover td{background:var(--hover);}
-  td.term{font-family:var(--mono);font-weight:600;white-space:nowrap;font-size:12.5px;}
-  td .say{color:var(--body);font-style:italic;}
-
-  /* ladder */
-  .ladder{list-style:none;margin:0;padding:0;counter-reset:s;border:2px solid var(--rule);}
-  .ladder li{counter-increment:s;position:relative;padding:13px 18px 13px 60px;border-bottom:1px solid var(--rule);
-    font-family:var(--sans);font-size:14px;}
-  .ladder li:last-child{border-bottom:none;}
-  .ladder li::before{content:counter(s,decimal-leading-zero);position:absolute;left:16px;top:13px;
-    font-family:var(--mono);font-size:11px;font-weight:700;color:var(--cherry);letter-spacing:.05em;}
-  .ladder b{font-family:var(--mono);font-size:12.5px;}
-  .ladder .axis{color:var(--muted);font-size:12px;font-style:italic;}
-
-  /* principles */
-  .lines{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
-  @media(max-width:680px){.lines{grid-template-columns:1fr;}}
-  .ln{border:1px solid var(--rule);padding:14px 16px;font-family:var(--sans);font-size:14.5px;line-height:1.45;}
-  .ln b{color:var(--cherry);}
-  .ln small{display:block;margin-top:8px;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;
-    text-transform:uppercase;color:var(--muted);}
-
-  footer{margin-top:44px;border-top:2px solid var(--rule);padding-top:14px;
-    display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;
-    font-size:11px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase;}
-  footer a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--rule);}
-  footer a:hover{color:var(--cherry);border-color:var(--cherry);}
-  :focus-visible{outline:2px solid var(--cherry);outline-offset:2px;}
-
-  @media(max-width:640px){.sechead{flex-wrap:wrap;row-gap:4px;}.sechead .tag{margin-left:0;white-space:normal;width:100%;}}
-
-  /* parts: one sheet, two halves */
-  .part{display:flex;align-items:baseline;gap:14px;margin:54px 0 6px;padding-top:22px;border-top:2px solid var(--rule);}
-  .part .n{font-size:11px;font-weight:700;letter-spacing:.2em;color:var(--cherry);}
-  .part h2{font-size:clamp(20px,3vw,26px);letter-spacing:.04em;text-transform:none;}
-  .part .q{margin-left:auto;font-family:var(--sans);font-style:italic;color:var(--muted);font-size:14px;}
-  @media(max-width:640px){.part{flex-wrap:wrap;}.part .q{margin-left:0;width:100%;}}
-</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Systems Cheat Sheet · Stephie's World</title>
+<meta name="description" content="Harnesses and evals, plainly.">
+<meta name="author" content="Stephanie Del Paggio">
+<link rel="canonical" href="https://stephiesworld.com/writing/cheat-sheet.html">
+<meta property="og:title" content="AI Systems Cheat Sheet">
+<meta property="og:description" content="Harnesses and evals, plainly.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://stephiesworld.com/writing/cheat-sheet.html">
+<meta property="og:image" content="https://stephiesworld.com/og.png?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair:opsz,wght@5..1200,300&family=Ysabeau:wght@500;650&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../wall.css?v=20261202b">
 </head>
-<body>
-<div class="page"><div class="sheet"><div class="inner">
-
-  <div class="topline">
-    <span class="eyebrow">Reference · AI Systems</span>
-    <a class="back" href="../writing.html">← all writing</a>
-  </div>
-
-  <h1>AI Systems Cheat Sheet</h1>
-  <p class="sub">Two halves of the same job. The harness is everything wrapped around the model, and it decides most of the quality, safety, and cost. Evals are how you know any of it works. Both explained the way I wish someone had explained them to me, with working implementations in <a href="https://github.com/stephiesworld/cherry">Cherry</a>.</p>
+<body class="page">
+<canvas id="wall" aria-hidden="true"></canvas>
+<header class="gut"><a class="me" href="../index.html">Stephie</a><nav aria-label="Site"><a href="../about.html">About</a><a href="../builds.html">Builds</a><a href="../writing.html">Writing</a><a href="../29.html">29</a><a href="../books.html">Reading</a></nav></header>
+<main>
+<section class="gut essay top29"><h1>AI Systems Cheat Sheet</h1><p class="say dek">Two halves of the same job. The harness is everything wrapped around the model, and it decides most of the quality, safety, and cost. Evals are how you know any of it works. Both explained the way I wish someone had explained them to me, with working implementations in <a href="https://github.com/stephiesworld/cherry">Cherry</a>.</p><p style="margin-top:30px">By Stephie, July 2026. <a href="../writing.html">All writing</a></p></section>
+<article class="gut cheat">
 
   <div class="part" id="harness"><span class="n">01</span><h2>The harness</h2><span class="q">what surrounds the model</span></div>
   <div class="defbox">
@@ -143,33 +36,33 @@
 
   <div class="sechead"><h2>Anatomy of One Call</h2><span class="tag">what the request travels through</span></div>
   <div class="pyr">
-    <svg viewBox="0 0 460 360" role="img" aria-label="A request travels through context assembly, the model with its tools, the output contract, and the gates: with observability logging every layer">
-      <text x="200" y="16" text-anchor="middle" fill="#a9a6b8" font-size="10" font-weight="600" font-family="IBM Plex Mono,monospace">REQUEST IN ↓</text>
+    <figure class="plate"><svg viewBox="0 0 460 360" role="img" aria-label="A request travels through context assembly, the model with its tools, the output contract, and the gates: with observability logging every layer">
+      <text x="200" y="16" text-anchor="middle" fill="#a9a6b8" font-size="12.2" font-weight="600" font-family="IBM Plex Mono,monospace">REQUEST IN ↓</text>
       <rect x="40" y="26" width="320" height="46" fill="#262b4a"/>
-      <text x="200" y="46" text-anchor="middle" fill="#f3ece2" font-size="12" font-weight="700" font-family="IBM Plex Mono,monospace">CONTEXT ASSEMBLY</text>
-      <text x="200" y="62" text-anchor="middle" fill="#f3ece2" font-size="9" font-family="IBM Plex Mono,monospace">retrieve · trim · dedupe · cache</text>
+      <text x="200" y="46" text-anchor="middle" fill="#f3ece2" font-size="14.6" font-weight="700" font-family="IBM Plex Mono,monospace">CONTEXT ASSEMBLY</text>
+      <text x="200" y="62" text-anchor="middle" fill="#f3ece2" font-size="11.0" font-family="IBM Plex Mono,monospace">retrieve · trim · dedupe · cache</text>
       <line x1="200" y1="72" x2="200" y2="86" stroke="#8f8cab" stroke-width="1.4"/>
       <rect x="40" y="86" width="320" height="56" fill="#454b85"/>
-      <text x="200" y="110" text-anchor="middle" fill="#fff4e6" font-size="13" font-weight="700" font-family="IBM Plex Mono,monospace">MODEL</text>
-      <text x="200" y="128" text-anchor="middle" fill="#fff4e6" font-size="9" font-family="IBM Plex Mono,monospace">the one part you don't build</text>
+      <text x="200" y="110" text-anchor="middle" fill="#fff4e6" font-size="15.9" font-weight="700" font-family="IBM Plex Mono,monospace">MODEL</text>
+      <text x="200" y="128" text-anchor="middle" fill="#fff4e6" font-size="11.0" font-family="IBM Plex Mono,monospace">the one part you don't build</text>
       <rect x="378" y="86" width="72" height="56" fill="#20253f" stroke="#8f8cab" stroke-width="1.6"/>
-      <text x="414" y="110" text-anchor="middle" fill="#f3ece2" font-size="10" font-weight="700" font-family="IBM Plex Mono,monospace">TOOLS</text>
-      <text x="414" y="126" text-anchor="middle" fill="#c4c0cf" font-size="8" font-family="IBM Plex Mono,monospace">call ⇄ result</text>
+      <text x="414" y="110" text-anchor="middle" fill="#f3ece2" font-size="12.2" font-weight="700" font-family="IBM Plex Mono,monospace">TOOLS</text>
+      <text x="414" y="126" text-anchor="middle" fill="#c4c0cf" font-size="9.8" font-family="IBM Plex Mono,monospace">call ⇄ result</text>
       <line x1="360" y1="106" x2="378" y2="106" stroke="#8f8cab" stroke-width="1.4"/>
       <line x1="378" y1="124" x2="360" y2="124" stroke="#8f8cab" stroke-width="1.4"/>
       <line x1="200" y1="142" x2="200" y2="156" stroke="#8f8cab" stroke-width="1.4"/>
       <rect x="40" y="156" width="320" height="46" fill="#353a68"/>
-      <text x="200" y="176" text-anchor="middle" fill="#fff4e6" font-size="12" font-weight="700" font-family="IBM Plex Mono,monospace">CONTRACT</text>
-      <text x="200" y="192" text-anchor="middle" fill="#fff4e6" font-size="9" font-family="IBM Plex Mono,monospace">schema-enforced output · retries deleted</text>
+      <text x="200" y="176" text-anchor="middle" fill="#fff4e6" font-size="14.6" font-weight="700" font-family="IBM Plex Mono,monospace">CONTRACT</text>
+      <text x="200" y="192" text-anchor="middle" fill="#fff4e6" font-size="11.0" font-family="IBM Plex Mono,monospace">schema-enforced output · retries deleted</text>
       <line x1="200" y1="202" x2="200" y2="216" stroke="#8f8cab" stroke-width="1.4"/>
       <rect x="40" y="216" width="320" height="46" fill="#6b2346"/>
-      <text x="200" y="236" text-anchor="middle" fill="#fff4e6" font-size="12" font-weight="700" font-family="IBM Plex Mono,monospace">GATES</text>
-      <text x="200" y="252" text-anchor="middle" fill="#fff4e6" font-size="9" font-family="IBM Plex Mono,monospace">permissions · rate caps · human approval</text>
-      <text x="200" y="284" text-anchor="middle" fill="#a9a6b8" font-size="10" font-weight="600" font-family="IBM Plex Mono,monospace">↓ ACTION OUT</text>
+      <text x="200" y="236" text-anchor="middle" fill="#fff4e6" font-size="14.6" font-weight="700" font-family="IBM Plex Mono,monospace">GATES</text>
+      <text x="200" y="252" text-anchor="middle" fill="#fff4e6" font-size="11.0" font-family="IBM Plex Mono,monospace">permissions · rate caps · human approval</text>
+      <text x="200" y="284" text-anchor="middle" fill="#a9a6b8" font-size="12.2" font-weight="600" font-family="IBM Plex Mono,monospace">↓ ACTION OUT</text>
       <rect x="40" y="300" width="410" height="40" fill="#20253f" stroke="#8f8cab" stroke-width="1.6" stroke-dasharray="5 4"/>
-      <text x="245" y="317" text-anchor="middle" fill="#f3ece2" font-size="11" font-weight="700" font-family="IBM Plex Mono,monospace">OBSERVABILITY</text>
-      <text x="245" y="332" text-anchor="middle" fill="#c4c0cf" font-size="9" font-family="IBM Plex Mono,monospace">log every layer · replayable transcripts</text>
-    </svg>
+      <text x="245" y="317" text-anchor="middle" fill="#f3ece2" font-size="13.4" font-weight="700" font-family="IBM Plex Mono,monospace">OBSERVABILITY</text>
+      <text x="245" y="332" text-anchor="middle" fill="#c4c0cf" font-size="11.0" font-family="IBM Plex Mono,monospace">log every layer · replayable transcripts</text>
+    </svg></figure>
     <div class="legend">
       <div class="lg"><i style="background:#262b4a"></i><div><b>CONTEXT ASSEMBLY: what the model sees</b><span>Cheap deterministic layers shrink the world to what this step needs: retrieval, trimming, deduping, caching. Every token in context costs something.</span></div></div>
       <div class="lg"><i style="background:#454b85"></i><div><b>MODEL + TOOLS: the working loop</b><span>The model calls tools and reads results. Tool ergonomics decide agent quality: an error that says <em>what to fix</em> produces a self-correcting agent; <code>Error 400</code> produces a stuck one. Bound the loop (caps on calls).</span></div></div>
@@ -178,7 +71,7 @@
       <div class="lg"><i style="background:#20253f"></i><div><b>OBSERVABILITY: the floor under everything</b><span>Log every call (input, output, model version, cost) and make it replayable. Without a transcript, you can't diagnose anything.</span></div></div>
     </div>
   </div>
-  <p class="note"><b>The harness/eval split:</b> the harness <em>enforces</em> quality at runtime (this page); evals <em>measure</em> it between versions (the <a href="eval-cheat-sheet.html">companion sheet</a>). Guardrails catch the bad instance, and evals catch the bad version.</p>
+  <p class="note"><b>The harness/eval split:</b> the harness <em>enforces</em> quality at runtime (this page); evals <em>measure</em> it between versions (the <a href="#evals">companion sheet</a>). Guardrails catch the bad instance, and evals catch the bad version.</p>
 
   <div class="sechead"><h2>The Failure Modes It Exists to Contain</h2><span class="tag">failure → containment layer</span></div>
   <div class="mgrid">
@@ -212,22 +105,22 @@
 
   <div class="sechead"><h2>The Eval Pyramid</h2><span class="tag">draw this one from memory</span></div>
   <div class="pyr">
-    <svg viewBox="0 0 460 320" role="img" aria-label="Eval pyramid: human-graded at top, model-graded in the middle, code-graded at the base">
+    <figure class="plate"><svg viewBox="0 0 460 320" role="img" aria-label="Eval pyramid: human-graded at top, model-graded in the middle, code-graded at the base">
       <polygon points="230,18 297,110 163,110" fill="#454b85"/>
       <polygon points="155,122 305,122 356,208 104,208" fill="#353a68"/>
       <polygon points="96,220 364,220 415,306 45,306" fill="#262b4a"/>
-      <text x="230" y="86" text-anchor="middle" fill="#fff4e6" font-size="12" font-weight="700" font-family="IBM Plex Mono,monospace">HUMAN</text>
-      <text x="230" y="160" text-anchor="middle" fill="#fff4e6" font-size="13" font-weight="700" font-family="IBM Plex Mono,monospace">MODEL-GRADED</text>
-      <text x="230" y="180" text-anchor="middle" fill="#fff4e6" font-size="10" font-family="IBM Plex Mono,monospace">LLM judge + rubric</text>
-      <text x="230" y="258" text-anchor="middle" fill="#f3ece2" font-size="13" font-weight="700" font-family="IBM Plex Mono,monospace">CODE-GRADED</text>
-      <text x="230" y="278" text-anchor="middle" fill="#f3ece2" font-size="10" font-family="IBM Plex Mono,monospace">=== · schema · exact-match</text>
+      <text x="230" y="86" text-anchor="middle" fill="#fff4e6" font-size="14.6" font-weight="700" font-family="IBM Plex Mono,monospace">HUMAN</text>
+      <text x="230" y="160" text-anchor="middle" fill="#fff4e6" font-size="15.9" font-weight="700" font-family="IBM Plex Mono,monospace">MODEL-GRADED</text>
+      <text x="230" y="180" text-anchor="middle" fill="#fff4e6" font-size="12.2" font-family="IBM Plex Mono,monospace">LLM judge + rubric</text>
+      <text x="230" y="258" text-anchor="middle" fill="#f3ece2" font-size="15.9" font-weight="700" font-family="IBM Plex Mono,monospace">CODE-GRADED</text>
+      <text x="230" y="278" text-anchor="middle" fill="#f3ece2" font-size="12.2" font-family="IBM Plex Mono,monospace">=== · schema · exact-match</text>
       <line x1="432" y1="300" x2="432" y2="30" stroke="#6e6c88" stroke-width="1.4"/>
       <polygon points="432,22 428,32 436,32" fill="#6e6c88"/>
-      <text x="446" y="170" text-anchor="middle" fill="#a9a6b8" font-size="9.5" font-family="IBM Plex Mono,monospace" transform="rotate(90 446 170)">TRUST &amp; COST PER GRADE →</text>
+      <text x="446" y="170" text-anchor="middle" fill="#a9a6b8" font-size="11.6" font-family="IBM Plex Mono,monospace" transform="rotate(90 446 170)">TRUST &amp; COST PER GRADE →</text>
       <line x1="26" y1="34" x2="26" y2="304" stroke="#6e6c88" stroke-width="1.4"/>
       <polygon points="26,312 22,302 30,302" fill="#6e6c88"/>
-      <text x="14" y="170" text-anchor="middle" fill="#a9a6b8" font-size="9.5" font-family="IBM Plex Mono,monospace" transform="rotate(-90 14 170)">VOLUME OF CHECKS →</text>
-    </svg>
+      <text x="14" y="170" text-anchor="middle" fill="#a9a6b8" font-size="11.6" font-family="IBM Plex Mono,monospace" transform="rotate(-90 14 170)">VOLUME OF CHECKS →</text>
+    </svg></figure>
     <div class="legend">
       <div class="lg"><i style="background:#454b85"></i><div><b>HUMAN-GRADED: defines quality</b><span>Seeds the labels, adjudicates contested calls, audits ~1% of outputs. Periodically: re-grade a sample, confirm the judge agrees ~90%. Humans stay in the loop, but their share of the grading drops from 100% to ~1%.</span></div></div>
       <div class="lg"><i style="background:#353a68"></i><div><b>MODEL-GRADED: scales judgment</b><span>An LLM judge scores rubric questions with no single right answer ("is this synthesis good?"). Failure modes: leniency and verbosity bias, which is why the top layer exists.</span></div></div>
@@ -274,26 +167,26 @@
   <div class="sechead"><h2>Vocabulary, Said Plainly</h2><span class="tag">term → meaning → say it like</span></div>
   <div class="tbl-scroll"><table>
     <tr><th>Term</th><th>What it is</th><th>Say it like</th></tr>
-    <tr><td class="term">harness vs. prompt</td><td>The prompt instructs one call; the harness is the machinery around every call: context, tools, contract, gates, logs.</td><td class="say">"The prompt is a recipe card; the harness is the kitchen."</td></tr>
-    <tr><td class="term">workflow vs. agent</td><td>Workflow: your code owns the control flow, the model fills judgment slots. Agent: the model owns the control flow, picks its next action, observes, loops.</td><td class="say">"An agent picks its own next step."</td></tr>
-    <tr><td class="term">tool ergonomics</td><td>How discoverable, well-described, and well-erroring the model's tools are. Usually the highest-leverage fix for a flaky agent.</td><td class="say">"Fix the error message before the prompt."</td></tr>
-    <tr><td class="term">structured outputs</td><td>The API constrains generation to a schema, so invalid answers can't be produced and validity is guaranteed during generation.</td><td class="say">"The form only has these checkboxes."</td></tr>
-    <tr><td class="term">context window</td><td>The model's working memory per call: finite, priced per token, and diluted by junk. Assembly decides what deserves a seat.</td><td class="say">"Context is a budget."</td></tr>
-    <tr><td class="term">prompt caching</td><td>The identical prefix (system prompt, examples) is processed once and reused: large calls get cheaper and faster.</td><td class="say">"The model keeps its place in the document you hand it every time."</td></tr>
-    <tr><td class="term">retry &amp; fallback</td><td>Re-ask with the error message included; know which failures are benign (cap reached, partial results fine) vs. fatal (service down).</td><td class="say">"Retry with the reason, and know when not to."</td></tr>
-    <tr><td class="term">kill switch</td><td>A documented, one-step way to turn the system off: part of the minimum operability floor, kept forever.</td><td class="say">"The andon cord."</td></tr>
-    <tr><td class="term">model right-sizing</td><td>Small fast models for mechanical steps (tag, extract, route); the frontier model only where judgment is hard.</td><td class="say">"Don't send every task to the VP."</td></tr>
-    <tr><td class="term">MCP</td><td>Model Context Protocol: the open standard for plugging tools and data sources into models, so every integration isn't bespoke.</td><td class="say">"One standard port for every tool."</td></tr>
-    <tr><td class="term">state &amp; memory</td><td>What persists between calls (corrections, preferences, history) plus the permission question of who may remember what.</td><td class="say">"Memory is a data-rights question wearing a UX costume."</td></tr>
-    <tr><td class="term">shadow mode</td><td>The harness runs the new system alongside the old, compares outputs, ships nothing: trust data with zero blast radius.</td><td class="say">"Full dress rehearsal, empty theater."</td></tr>
-    <tr><td class="term">regression eval</td><td>A fixed test panel re-run after <em>every</em> change (prompt edit, model upgrade). "Regression" means going backwards: the software sense, not statistics. Catching one here is the crash test at the factory, before it turns into a recall.</td><td class="say">"Did anything that used to be good get worse?"</td></tr>
-    <tr><td class="term">CI</td><td>Continuous integration: the robot that runs your checks on every change, before merge. The badge is the live inspection certificate.</td><td class="say">"The exam is administered automatically; no one has to remember."</td></tr>
-    <tr><td class="term">golden set</td><td>Curated inputs with known-good outputs. Stack it with cases that burned you; every production miss becomes a candidate case.</td><td class="say">"Standardized patients: actors with scripted, known conditions."</td></tr>
-    <tr><td class="term">contract vs. accuracy</td><td>Contract: is the output well-formed (grounded, ranked, fields valid)? Accuracy: is it <em>correct</em> against human labels?</td><td class="say">"Wrong-but-well-formed passes contract, fails accuracy."</td></tr>
-    <tr><td class="term">LLM judge</td><td>A second model grading with a rubric, for judgment calls with no single right answer. Calibrate against human labels or it drifts lenient.</td><td class="say">"Useful: and itself a model system with failure modes."</td></tr>
-    <tr><td class="term">inter-rater reliability</td><td>The eval for the humans: two labelers grade the same sample independently; low agreement means the task definition is ambiguous, so fix the guidelines first.</td><td class="say">"If trained humans agree 70% of the time, the taxonomy is the bug."</td></tr>
-    <tr><td class="term">staged rollout</td><td>Shadow → 5% → 25% → 100%, gated on metrics. Prompts as versioned config, so rollback is a pointer flip.</td><td class="say">"A/B infrastructure, applied to prompts."</td></tr>
-    <tr><td class="term">drift</td><td>Inputs shift under you, or the model gets swapped (upgrade). There is no permanent "qualified" state.</td><td class="say">"Every model upgrade is a new machine on the line: requalify."</td></tr>
+    <tr><td class="term">harness vs. prompt</td><td>The prompt instructs one call; the harness is the machinery around every call: context, tools, contract, gates, logs.</td><td>"The prompt is a recipe card; the harness is the kitchen."</td></tr>
+    <tr><td class="term">workflow vs. agent</td><td>Workflow: your code owns the control flow, the model fills judgment slots. Agent: the model owns the control flow, picks its next action, observes, loops.</td><td>"An agent picks its own next step."</td></tr>
+    <tr><td class="term">tool ergonomics</td><td>How discoverable, well-described, and well-erroring the model's tools are. Usually the highest-leverage fix for a flaky agent.</td><td>"Fix the error message before the prompt."</td></tr>
+    <tr><td class="term">structured outputs</td><td>The API constrains generation to a schema, so invalid answers can't be produced and validity is guaranteed during generation.</td><td>"The form only has these checkboxes."</td></tr>
+    <tr><td class="term">context window</td><td>The model's working memory per call: finite, priced per token, and diluted by junk. Assembly decides what deserves a seat.</td><td>"Context is a budget."</td></tr>
+    <tr><td class="term">prompt caching</td><td>The identical prefix (system prompt, examples) is processed once and reused: large calls get cheaper and faster.</td><td>"The model keeps its place in the document you hand it every time."</td></tr>
+    <tr><td class="term">retry &amp; fallback</td><td>Re-ask with the error message included; know which failures are benign (cap reached, partial results fine) vs. fatal (service down).</td><td>"Retry with the reason, and know when not to."</td></tr>
+    <tr><td class="term">kill switch</td><td>A documented, one-step way to turn the system off: part of the minimum operability floor, kept forever.</td><td>"The andon cord."</td></tr>
+    <tr><td class="term">model right-sizing</td><td>Small fast models for mechanical steps (tag, extract, route); the frontier model only where judgment is hard.</td><td>"Don't send every task to the VP."</td></tr>
+    <tr><td class="term">MCP</td><td>Model Context Protocol: the open standard for plugging tools and data sources into models, so every integration isn't bespoke.</td><td>"One standard port for every tool."</td></tr>
+    <tr><td class="term">state &amp; memory</td><td>What persists between calls (corrections, preferences, history) plus the permission question of who may remember what.</td><td>"Memory is a data-rights question wearing a UX costume."</td></tr>
+    <tr><td class="term">shadow mode</td><td>The harness runs the new system alongside the old, compares outputs, ships nothing: trust data with zero blast radius.</td><td>"Full dress rehearsal, empty theater."</td></tr>
+    <tr><td class="term">regression eval</td><td>A fixed test panel re-run after <em>every</em> change (prompt edit, model upgrade). "Regression" means going backwards: the software sense, not statistics. Catching one here is the crash test at the factory, before it turns into a recall.</td><td>"Did anything that used to be good get worse?"</td></tr>
+    <tr><td class="term">CI</td><td>Continuous integration: the robot that runs your checks on every change, before merge. The badge is the live inspection certificate.</td><td>"The exam is administered automatically; no one has to remember."</td></tr>
+    <tr><td class="term">golden set</td><td>Curated inputs with known-good outputs. Stack it with cases that burned you; every production miss becomes a candidate case.</td><td>"Standardized patients: actors with scripted, known conditions."</td></tr>
+    <tr><td class="term">contract vs. accuracy</td><td>Contract: is the output well-formed (grounded, ranked, fields valid)? Accuracy: is it <em>correct</em> against human labels?</td><td>"Wrong-but-well-formed passes contract, fails accuracy."</td></tr>
+    <tr><td class="term">LLM judge</td><td>A second model grading with a rubric, for judgment calls with no single right answer. Calibrate against human labels or it drifts lenient.</td><td>"Useful: and itself a model system with failure modes."</td></tr>
+    <tr><td class="term">inter-rater reliability</td><td>The eval for the humans: two labelers grade the same sample independently; low agreement means the task definition is ambiguous, so fix the guidelines first.</td><td>"If trained humans agree 70% of the time, the taxonomy is the bug."</td></tr>
+    <tr><td class="term">staged rollout</td><td>Shadow → 5% → 25% → 100%, gated on metrics. Prompts as versioned config, so rollback is a pointer flip.</td><td>"A/B infrastructure, applied to prompts."</td></tr>
+    <tr><td class="term">drift</td><td>Inputs shift under you, or the model gets swapped (upgrade). There is no permanent "qualified" state.</td><td>"Every model upgrade is a new machine on the line: requalify."</td></tr>
   </table></div>
 
   <div class="sechead"><h2>Principles</h2></div>
@@ -306,12 +199,14 @@
     <div class="ln">"Humans define quality; machines enforce it at scale."<small>yes, you still need humans, at about 1%</small></div>
   </div>
 
-  <footer>
-    <span>Stephie · July 2026</span>
-    <span>working examples: <a href="https://github.com/stephiesworld/cherry">Cherry 🍒</a></span>
-  </footer>
-
-</div></div></div>
-<script src="../secret.js"></script>
+  </article>
+</main>
+<div class="gut"><div class="sun" id="sun">
+    <label><span id="where">Move the sun</span><input type="range" id="hour" min="0" max="23.98" step=".02" aria-label="Time of day"></label>
+  </div></div>
+<footer class="gut"><a href="mailto:stephiesuniverse@gmail.com">stephiesuniverse@gmail.com</a><a href="https://github.com/stephiesworld">GitHub</a><a href="https://www.linkedin.com/in/sdelpaggio">LinkedIn</a><a href="../about.html#work">Career</a><a href="../about.html#cities">Cities</a><a href="../tennis.html">Tennis</a></footer>
+<script src="../wall.js?v=20261202b"></script>
+<script>new IntersectionObserver(e=>document.documentElement.classList.toggle('reading',!e[0].isIntersecting),{rootMargin:'-35% 0px 0px 0px'}).observe(document.querySelector('.top29'))</script>
+<script src="../secret.js?v=20261202b"></script>
 </body>
 </html>

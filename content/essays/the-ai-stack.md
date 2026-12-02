@@ -568,8 +568,8 @@ The lower you go, the fewer companies there are.
   <text x="180" y="223" text-anchor="end" class="tn-l">EUV machine makers</text>
   <rect x="194" y="208" width="22" height="22" rx="4" fill="#ff7a92" fill-opacity=".22" stroke="#ff7a92" stroke-width="1.2"/>
   <text x="226" y="223" class="tn-c" fill="#ff7a92">one</text>
-  <path d="M262,148 L272,148 L272,232 L262,232" fill="none" stroke="#ff7a92" stroke-width="1.2"/>
-  <text x="282" y="194" class="tn-c" fill="#ff7a92">← choke points</text>
+  <path d="M298,148 L308,148 L308,232 L298,232" fill="none" stroke="#ff7a92" stroke-width="1.2"/>
+  <text x="318" y="194" class="tn-c" fill="#ff7a92">← choke points</text>
   <text x="340" y="266" text-anchor="middle" class="tn-n">plus one more nobody can manufacture fast enough: power</text>
 </svg>
 

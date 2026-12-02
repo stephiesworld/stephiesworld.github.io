@@ -7,16 +7,16 @@
 // }
 // Deep links: page.html#guide opens a tab, page.html#placeid opens a place.
 function cityMap(cfg) {
-  var mobile = window.innerWidth < 760;
-  var PAD = mobile ? { top: 0, bottom: 200, left: 0, right: 0 } : { top: 0, bottom: 0, left: 320, right: 0 };
-  var PAD_CARD = mobile ? { top: 0, bottom: 320, left: 0, right: 0 } : { top: 0, bottom: 0, left: 320, right: 420 };
+  var mobile = window.innerWidth <= 760;
+  var PAD = mobile ? { top: 150, bottom: 190, left: 0, right: 0 } : { top: 60, bottom: 0, left: Math.round(innerWidth * .36), right: 0 };
+  var PAD_CARD = mobile ? { top: 190, bottom: 440, left: 0, right: 0 } : { top: 60, bottom: 0, left: Math.round(innerWidth * .3), right: 430 };
   var HOME = Object.assign({ bearing: cfg.bearing || 0, padding: PAD }, cfg.home);
   if (mobile) HOME.zoom -= 0.8;
 
   // ─── Dusk style over OpenFreeMap vector tiles ───
   var roadMajor = ['in', ['get', 'class'], ['literal', ['motorway', 'trunk', 'primary', 'secondary']]];
   var roadMinor = ['in', ['get', 'class'], ['literal', ['tertiary', 'minor', 'service']]];
-  var name = ['upcase', ['coalesce', ['get', 'name:en'], ['get', 'name']]];
+  var name = ['coalesce', ['get', 'name:en'], ['get', 'name']];
   var STYLE = {
     version: 8,
     glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
@@ -24,7 +24,6 @@ function cityMap(cfg) {
     light: { anchor: 'viewport', color: '#ffffff', intensity: 0.2, position: [1.4, 210, 35] },
     sources: { omt: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' } },
     layers: [
-      { id: 'bg', type: 'background', paint: { 'background-color': '#161a2e' } },
       { id: 'park', type: 'fill', source: 'omt', 'source-layer': 'park', paint: { 'fill-color': '#1a2036' } },
       { id: 'water', type: 'fill', source: 'omt', 'source-layer': 'water', paint: { 'fill-color': '#0f1226' } },
       { id: 'shore-glow', type: 'line', source: 'omt', 'source-layer': 'water',
@@ -46,11 +45,11 @@ function cityMap(cfg) {
         } },
       { id: 'water-name', type: 'symbol', source: 'omt', 'source-layer': 'water_name',
         filter: ['in', ['get', 'class'], ['literal', ['river', 'bay', 'strait', 'sea', 'ocean']]],
-        layout: { 'text-field': name, 'text-font': ['Noto Sans Italic'], 'text-size': 10, 'text-letter-spacing': 0.4 },
+        layout: { 'text-field': name, 'text-font': ['Noto Sans Italic'], 'text-size': 14, 'text-letter-spacing': 0.04 },
         paint: { 'text-color': 'rgba(255,177,92,0.35)' } },
       { id: 'hood', type: 'symbol', source: 'omt', 'source-layer': 'place',
         filter: ['in', ['get', 'class'], ['literal', ['neighbourhood', 'suburb', 'quarter']]],
-        layout: { 'text-field': name, 'text-font': ['Noto Sans Regular'], 'text-size': 9, 'text-letter-spacing': 0.35 },
+        layout: { 'text-field': name, 'text-font': ['Noto Sans Regular'], 'text-size': 13, 'text-letter-spacing': 0.02 },
         paint: { 'text-color': 'rgba(239,228,214,0.22)', 'text-halo-color': '#161a2e', 'text-halo-width': 1.2 } }
     ]
   };
@@ -59,7 +58,7 @@ function cityMap(cfg) {
     container: 'map',
     style: STYLE,
     center: HOME.center, zoom: HOME.zoom - 1.2, pitch: 20, bearing: HOME.bearing - 20,
-    attributionControl: { compact: true },
+    attributionControl: false,
     maxBounds: cfg.bounds
   });
 
@@ -68,9 +67,33 @@ function cityMap(cfg) {
   var byId = {};
   cfg.places.forEach(function (p) { byId[p.id] = p; });
 
+  // ─── The wall changes with the sun, so the ink does too ───
+  var INK = function (night) { return night ? {
+    park: ['#8fb39a', .07], water: ['#7a86d8', .13], shore: ['#ffb15c', .55], glow: ['#ffb15c', .16], minor: ['#fbe9dc', .2], major: ['#ff9db0', .75], mglow: ['#ff7a92', .16],
+    roof: ['#2b2650', '#3a3468', '#4c4484'], roofO: .6, text: '#fbe9dc', halo: '#1b1733', route: '#ffb15c'
+  } : {
+    park: ['#5f6b34', .2], water: ['#34566b', .3], shore: ['#260f1b', .5], glow: ['#34566b', .1], minor: ['#260f1b', .22], major: ['#260f1b', .62], mglow: ['#260f1b', .04],
+    roof: ['#d3a78b', '#c08d72', '#a8745c'], roofO: .5, text: '#260f1b', halo: '#d7ab92', route: '#9c2f1f'
+  } };
+  function ink() {
+    var k = INK(document.documentElement.classList.contains('night')), P = function (l, o) { if (map.getLayer(l)) for (var p in o) map.setPaintProperty(l, p, o[p]); };
+    P('park', { 'fill-color': k.park[0], 'fill-opacity': k.park[1] });
+    P('water', { 'fill-color': k.water[0], 'fill-opacity': k.water[1] });
+    P('shore', { 'line-color': k.shore[0], 'line-opacity': k.shore[1], 'line-width': 1 });
+    P('shore-glow', { 'line-color': k.glow[0], 'line-opacity': k.glow[1] });
+    P('road-minor', { 'line-color': k.minor[0], 'line-opacity': k.minor[1] });
+    P('road-major', { 'line-color': k.major[0], 'line-opacity': k.major[1] });
+    P('road-major-glow', { 'line-color': k.mglow[0], 'line-opacity': k.mglow[1] });
+    P('buildings', { 'fill-extrusion-color': ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 0], 0, k.roof[0], 80, k.roof[1], 250, k.roof[2]], 'fill-extrusion-opacity': k.roofO });
+    ['water-name', 'hood'].forEach(function (l) { P(l, { 'text-opacity': .72, 'text-color': k.text, 'text-halo-color': k.halo, 'text-halo-width': 1.6 }); });
+    cfg.places.forEach(function (p) { P('route-' + p.id, { 'line-color': k.route, 'line-opacity': 1, 'line-width': 3 }); P('route-glow-' + p.id, { 'line-color': k.route, 'line-opacity': .2 }); });
+  }
+  new MutationObserver(ink).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+
   map.on('load', function () {
+    setTimeout(ink);
     document.getElementById('map').classList.add('ready');
-    map.flyTo(Object.assign({ duration: 4200, essential: true }, HOME));
+    map.flyTo(Object.assign({ duration: 4200, essential: false }, HOME));
 
     // Routes (runs), lit like a strip of sodium lamps
     cfg.places.filter(function (p) { return p.route; }).forEach(function (p) {
@@ -150,7 +173,29 @@ function cityMap(cfg) {
       m.el.classList.toggle('dim', !!current && k !== current);
       m.el.style.zIndex = k === current ? 3 : inGroup ? 2 : 1;
     });
+    placeLabels();
   }
+
+  // Labels that would cover a neighbour try the other side of their dot, then wait for a hover
+  function placeLabels() {
+    var ids = Object.keys(markers).filter(function (k) { return markers[k].el.classList.contains('show-label'); });
+    var dots = ids.map(function (k) { return markers[k].el.querySelector('.mk-dot').getBoundingClientRect(); });
+    var taken = [];
+    var hits = function (a, b) { return a.left < b.right + 4 && a.right > b.left - 4 && a.top < b.bottom + 2 && a.bottom > b.top - 2; };
+    ids.forEach(function (k, i) {
+      var el = markers[k].el, label = el.querySelector('.mk-label');
+      el.classList.remove('crowded', 'left');
+      var fits = function () {
+        var r = label.getBoundingClientRect();
+        return r.left > 4 && r.right < window.innerWidth - 4 && !taken.some(function (t) { return hits(r, t); }) && !dots.some(function (d, j) { return j !== i && hits(r, d); }) && r;
+      };
+      var r = fits();
+      if (!r) { el.classList.add('left'); r = fits(); }
+      if (r) taken.push(r);
+      else { el.classList.remove('left'); el.classList.add('crowded'); }
+    });
+  }
+  map.on('moveend', placeLabels);
 
   // ─── Detail card ───
   var card = document.getElementById('card');
@@ -169,7 +214,7 @@ function cityMap(cfg) {
     paintMarkers();
 
     card.className = 'card open g-' + p.group;
-    $('cKicker').innerHTML = '<i>&#9632;</i> &nbsp;' + g.label + (p.category ? ' &middot; ' + p.category : '');
+    $('cKicker').innerHTML = p.category || g.label;
     $('cName').innerHTML = p.name;
     show($('cRole'), [p.role, p.years].filter(Boolean).join('<br>'));
     show($('cAddr'), [p.address, p.note].filter(Boolean).join('<br>'));
@@ -179,13 +224,13 @@ function cityMap(cfg) {
     $('cTagsLabel').style.display = tags.length && g.tagsLabel ? '' : 'none';
     $('cTagsLabel').textContent = g.tagsLabel || '';
     $('cTags').innerHTML = tags.map(function (t) { return '<span class="tag">' + t + '</span>'; }).join('');
-    if ($('cLinks')) show($('cLinks'), (p.links || []).map(function (l) { return '<a href="' + l.href + '">' + l.label + ' &rarr;</a>'; }).join(''));
+    if ($('cLinks')) show($('cLinks'), (p.links || []).map(function (l) { return '<a href="' + l.href + '">' + l.label + '</a>'; }).join(''));
     card.scrollTop = 0;
 
     if (p.lngLat) {
       map.flyTo({
         center: p.lngLat, zoom: p.zoom || (p.route ? 13.8 : 15.2), pitch: 56, bearing: HOME.bearing + 12,
-        padding: PAD_CARD, duration: 2400, essential: true
+        padding: PAD_CARD, duration: 2400, essential: false
       });
     }
     history.replaceState(null, '', '#' + id);
@@ -197,7 +242,7 @@ function cityMap(cfg) {
     card.classList.remove('open');
     listEl.querySelectorAll('.item').forEach(function (b) { b.classList.remove('active'); });
     paintMarkers();
-    map.flyTo(Object.assign({ duration: 2400, essential: true }, HOME));
+    map.flyTo(Object.assign({ duration: 2400, essential: false }, HOME));
     history.replaceState(null, '', '#' + activeGroup);
   }
 
@@ -211,11 +256,6 @@ function cityMap(cfg) {
   if (byId[hash]) map.once('load', function () { setTimeout(function () { select(hash); }, 4300); });
 
   if ($('clock')) {
-    var tick = function () {
-      $('clock').textContent = new Intl.DateTimeFormat('en-GB', { timeZone: cfg.tz, hour: '2-digit', minute: '2-digit' }).format(new Date());
-    };
-    tick();
-    setInterval(tick, 30000);
   }
 
   // ─── Real weather: the sky over the map matches the city right now ───
@@ -235,8 +275,7 @@ function cityMap(cfg) {
   var fahrenheit = /^America\//.test(cfg.tz);
   var wxEl = null;
   if ($('clock')) {
-    wxEl = document.createElement('span');
-    $('clock').parentNode.appendChild(wxEl);
+    wxEl = $('clock');
   }
   var lightning = null;
 
@@ -260,7 +299,7 @@ function cityMap(cfg) {
     }
     if (wxEl && label) {
       var t = Math.round(fahrenheit ? temp * 9 / 5 + 32 : temp);
-      wxEl.innerHTML = ' &middot; ' + label + ' &middot; ' + t + '&deg;';
+      wxEl.innerHTML = label + ', ' + t + '&deg;';
     }
   }
 
@@ -270,7 +309,7 @@ function cityMap(cfg) {
           '&current=temperature_2m,weather_code,is_day')
       .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
       .then(function (d) { applySky(d.current.weather_code, d.current.temperature_2m, d.current.is_day === 1); })
-      .catch(function () { if (window.sky) window.sky.set('rain', 0.6); });
+      .catch(function () { if (window.sky) window.sky.set('none', 0); });
   }
   loadWeather();
   setInterval(loadWeather, 15 * 60 * 1000);

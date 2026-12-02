@@ -1,6 +1,6 @@
-// A secret: type 29 anywhere on the site. The globe turns to where the book began.
+// A secret: type 29 anywhere on the site. It opens the novel.
 (function () {
-  var home = new URL('index.html', document.currentScript.src).href;
+  var novel = new URL('29.html', document.currentScript.src).href;
   var typed = '';
   document.addEventListener('keydown', function (e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -9,7 +9,6 @@
     typed = (typed + e.key).slice(-2);
     if (typed !== '29') return;
     typed = '';
-    if (typeof window.__twentyNine === 'function') window.__twentyNine();
-    else location.href = home + '#29';
+    location.href = novel;
   });
 })();

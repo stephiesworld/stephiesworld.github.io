@@ -1,69 +1,48 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Shanghai — Stephie's World</title>
-  <meta name="description" content="Stephie's Shanghai.">
-  <link rel="canonical" href="https://stephiesworld.com/shanghai.html">
-  <meta property="og:image" content="https://stephiesworld.com/og.png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Tilt+Neon&display=swap" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500&text=上海&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="neon.css?v=20261008">
-  <link rel="stylesheet" href="citymap.css?v=20261008">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shanghai · Stephie's World</title>
+<meta name="description" content="Stephie’s personal guide to Shanghai.">
+<meta name="author" content="Stephanie Del Paggio">
+<link rel="canonical" href="https://stephiesworld.com/shanghai.html">
+<meta property="og:title" content="Shanghai">
+<meta property="og:description" content="Stephie’s personal guide to Shanghai.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://stephiesworld.com/shanghai.html">
+<meta property="og:image" content="https://stephiesworld.com/og.png?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair:opsz,wght@5..1200,300&family=Ysabeau:wght@500;650&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="wall.css?v=20261202b">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500&text=上海&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<link rel="stylesheet" href="wall.css?v=20261202b">
+<script>window.HERE=["Shanghai","Asia/Shanghai",31.23,121.47]</script>
 </head>
-<body>
+<body class="page city">
+<canvas id="wall" aria-hidden="true"></canvas>
+<header class="gut"><a class="me" href="index.html">Stephie</a><nav aria-label="Site"><a href="about.html">About</a><a href="builds.html">Builds</a><a href="writing.html">Writing</a><a href="29.html">29</a><a href="books.html">Reading</a></nav></header>
+<main>
+<div id="map" aria-label="Map of Stephie's Shanghai"></div><canvas id="rain" aria-hidden="true"></canvas>
+<aside class="index gut" style="padding-right:0"><h1>Shanghai</h1><span class="zh" lang="zh">上海</span><div class="tabs" id="tabs"></div><div class="list" id="list"></div></aside>
+<article class="card" id="card" aria-live="polite"><button class="card-close" id="cardClose">Close</button><p id="cKicker"></p><h2 id="cName"></h2><p id="cRole"></p><p id="cAddr"></p><p id="cCopy"></p><ul id="cDid" hidden></ul><p id="cTagsLabel" hidden></p><div id="cTags" hidden></div><div id="cLinks"></div></article>
+</main>
+<div class="gut sunbar"><div class="sun" id="sun">
+    <p><span id=clock></span><br><span class=credit>Map by <a href='https://openfreemap.org'>OpenFreeMap</a>, <a href='https://openmaptiles.org'>OpenMapTiles</a> and <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a></span></p><label><span id="where">Move the sun</span><input type="range" id="hour" min="0" max="23.98" step=".02" aria-label="Time of day"></label>
+  </div></div>
 
-  <div id="map" aria-label="Map of Stephie's Shanghai"></div>
-
-  <canvas class="fx fx-rain" id="rain"></canvas>
-  <div class="fx fx-vignette"></div>
-  <div class="fx fx-scan"></div>
-  <div class="fx fx-grain"></div>
-
-  <div class="top">
-    <a href="index.html" class="home-link">Stephie&rsquo;s World</a>
-    <nav class="signs" aria-label="Site">
-      <a href="about.html" class="sign teal">about</a>
-      <a href="books.html" class="sign amber">reading</a>
-      <a href="writing.html" class="sign teal">writing</a>
-      <a href="builds.html" class="sign pink framed">builds &rarr;</a>
-    </nav>
-  </div>
-
-  <aside class="index">
-    <div class="title"><h1>Shanghai</h1><span class="zh tube">上海</span></div>
-    <div class="tabs" id="tabs"></div>
-    <div class="list" id="list" style="margin-top: 2rem"></div>
-  </aside>
-
-  <p class="foot hud">31.23&deg;N 121.47&deg;E &middot; <span id="clock"></span> shanghai</p>
-
-  <article class="card" id="card" aria-live="polite">
-    <button class="card-close" id="cardClose" aria-label="Close">&times;</button>
-    <p class="card-kicker hud" id="cKicker"></p>
-    <h2 class="card-name" id="cName"></h2>
-    <p class="card-role hud" id="cRole"></p>
-    <p class="card-addr hud" id="cAddr"></p>
-    <p class="card-copy" id="cCopy"></p>
-    <ul class="card-did" id="cDid"></ul>
-    <p class="card-tags-label hud" id="cTagsLabel"></p>
-    <div class="tags" id="cTags"></div>
-    <div class="card-links hud" id="cLinks"></div>
-  </article>
-
-  <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script src="rain.js?v=20261008"></script>
-  <script src="citymap.js?v=20261008"></script>
-  <script>
-    cityMap({
+<script src="wall.js?v=20261202b"></script>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="rain.js?v=20261202b"></script>
+<script src="map.js?v=20261202b"></script>
+<script>
+window.sky=startRain(document.getElementById("rain"),0);
+cityMap({
       tz: 'Asia/Shanghai',
       bearing: 0,
       home: { center: [121.446, 31.219], zoom: 13, pitch: 50 },
@@ -74,17 +53,14 @@
       ],
 
       places: [
-        { id: 'grewup', group: 'guide', category: 'growing up', name: 'Where I grew up', address: 'Xinzha Road &amp; Yanping Road &middot; Jing&rsquo;an', lngLat: [121.4378, 31.2291], zoom: 15 },
-        { id: 'jingan', group: 'guide', category: 'explore', name: 'Jing&rsquo;an Temple', address: '1686 West Nanjing Road &middot; Jing&rsquo;an', lngLat: [121.4408, 31.2252],
+        { id: 'grewup', group: 'guide', category: 'growing up', name: 'Where I grew up', address: 'Xinzha Road &amp; Yanping Road, Jing&rsquo;an', lngLat: [121.4378, 31.2291], zoom: 15 },
+        { id: 'jingan', group: 'guide', category: 'explore', name: 'Jing&rsquo;an Temple', address: '1686 West Nanjing Road, Jing&rsquo;an', lngLat: [121.4408, 31.2252],
           copy: 'A gilded Buddhist temple in the middle of the West Nanjing Road towers. Go in the morning, when it&rsquo;s quiet.' },
-        { id: 'frenchconcession', group: 'guide', category: 'explore', name: 'French Concession', address: 'Wukang Road &middot; Xuhui', lngLat: [121.4362, 31.2139], zoom: 14.5,
+        { id: 'frenchconcession', group: 'guide', category: 'explore', name: 'French Concession', address: 'Wukang Road, Xuhui', lngLat: [121.4362, 31.2139], zoom: 14.5,
           copy: 'Start on Wukang Road and walk under the plane trees. The side lanes are the best part.' }
       ]
     });
-
-    window.sky = startRain(document.getElementById('rain'), 0);
-  </script>
-
-  <script src="secret.js"></script>
+</script>
+<script src="secret.js?v=20261202b"></script>
 </body>
 </html>
