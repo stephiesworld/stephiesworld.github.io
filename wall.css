@@ -257,3 +257,32 @@ dl div{border-top:1px solid var(--rule);padding:12px 0 16px}dt{font-weight:650}d
 }
 
 .page h1.lost{font-size:clamp(56px,11vw,180px);white-space:normal;max-width:7em;margin-bottom:.25em}
+
+/* ── a breath after hello, then the invitation ── */
+.coffee{min-height:130svh;display:flex;align-items:center}
+.coffee .say{font-size:clamp(50px,7.4vw,120px);line-height:1.02;letter-spacing:-.03em;max-width:6.6em;padding:0}
+/* phones: it rests on the bare wall under the window, clear of the cat and the cup */
+@media(max-width:760px){
+  .coffee{min-height:120svh;align-items:flex-start;padding-block:30svh 26svh}
+  .coffee .say{max-width:none;font-size:clamp(38px,11.4vw,60px);position:sticky;top:64svh}
+}
+@media(prefers-reduced-motion:no-preference){@supports(animation-timeline:view()){
+  .coffee .say{animation:arrive linear both;animation-timeline:view();animation-range:entry 60% cover 46%}
+  @keyframes arrive{from{opacity:0;transform:translateY(30px)}}
+}}
+
+/* ── what I'm reading, set down beside the word when you hover it ── */
+.jackets{display:none}
+.doing .now{margin-bottom:26px}
+@media(hover:hover) and (min-width:761px){
+  .doing li{position:relative}
+  .doing li a{transition:transform .5s cubic-bezier(.2,.7,.2,1),opacity .4s}
+  .doing .now{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+  .jackets{display:flex;gap:1.6vw;position:absolute;z-index:2;top:50%;left:calc(clamp(46px,7.9vw,124px)*4.1);pointer-events:none;transform:translateY(-50%)}
+  .jackets svg{flex:none;width:clamp(112px,15vw,236px);height:auto;box-shadow:var(--sx) 26px 38px -6px #1d081459,calc(var(--sx)*.25) 5px 9px #1d081440;opacity:0;transform:translateY(26px) rotate(0);transition:opacity .35s,transform .6s cubic-bezier(.2,.7,.2,1)}
+  .night .jackets svg{filter:brightness(.88)}
+  :is(a:hover,a:focus-visible)+.jackets svg{opacity:1;transform:rotate(-2deg)}
+  :is(a:hover,a:focus-visible)+.jackets svg+svg{transform:translateY(14px) rotate(1.5deg);transition-delay:.08s}
+  .doing ul:has(a[href="#reading"]:is(:hover,:focus-visible)) li>a:not([href="#reading"]){opacity:.16}
+}
+@media(prefers-reduced-motion:reduce){.jackets svg{transition:none!important}}
