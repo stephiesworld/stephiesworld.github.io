@@ -14,6 +14,13 @@ let city=0,hour=hr(C[0][1]),live=true;
 try{const m=JSON.parse(sessionStorage.sun);if(!window.HERE&&C[m.city]){city=m.city;live=m.live;hour=live?hr(C[city][1]):m.hour}}catch(e){}
 const tgt={a:0,amb:[.8,.6,.5],lit:[1,.86,.68],night:0},cur={a:0,amb:[.8,.6,.5],lit:[1,.86,.68],night:0};
 const mix=(x,y,k)=>x.map((v,i)=>v+(y[i]-v)*k);
+// the sun's own path: an arc that crosses the horizon at today's real sunrise and sunset
+const noonHalf=c=>{const z=sunAt(c,0),half=1/(sunAt(c,1)-z);return [-z*half,half]},high=(h,noon)=>Math.cos((h-noon)/12*Math.PI);
+const place=h=>{const i=$('hour'),[noon,half]=noonHalf(C[city]);i.value=h;i.style.setProperty('--c',high(h,noon).toFixed(3));
+  if(arcOf!==city){arcOf=city;const y=h=>(50-50*high(h,noon)).toFixed(1),run=(a,b)=>{let d='';for(let k=0;k<=40;k++){const h=a+(b-a)*k/40;d+=(k?'L':'M')+(h/24*100).toFixed(2)+' '+y(h)}return d},up=noon-half,dn=noon+half;
+    $('arc').innerHTML=`<path d="M0 ${y(up)}H100" opacity=".3"/><path d="${run(0,up)}${run(dn,24)}" opacity=".38" stroke-dasharray="1 6"/><path d="${run(up,dn)}"/>`}};
+let arcOf=-1;
+$('hour').insertAdjacentHTML('beforebegin','<svg id="arc" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>');
 const set=()=>{
   try{if(!window.HERE)sessionStorage.sun=JSON.stringify({city,hour,live})}catch(e){}
   const a=sunAt(C[city],hour),night=Math.abs(a)>1.04,g=Math.min(1,Math.abs(a))**2.2;
@@ -21,14 +28,22 @@ const set=()=>{
   if(night){tgt.amb=[.105,.085,.2];tgt.lit=[.4,.23,.34]}
   else{tgt.amb=mix([.80,.60,.49],a<0?[.75,.53,.50]:[.75,.47,.36],g);tgt.lit=mix([1,.885,.72],a<0?[1,.80,.69]:[1,.74,.42],g)}
   root.classList.toggle('night',night);root.style.setProperty('--sx',(-tgt.a*34).toFixed(0)+'px');
-  $('hour').value=hour;$('hour').setAttribute('aria-valuetext',clock(hour));
-  $('where').textContent=live?`${C[city][0]}, right now. Drag the sun.`:`${clock(hour)} in ${C[city][0]}`;
+  place(hour);$('hour').setAttribute('aria-valuetext',clock(hour));
+  $('where').textContent=live?`${C[city][0]}, right now. Drag the ${night?'moon':'sun'}.`:`${clock(hour)} in ${C[city][0]}`;
   if($('greet'))$('greet').textContent=night?'Come in. The lights are on.':`Come in. The light is lovely this ${hour<12?'morning':'afternoon'}.`;
   document.querySelectorAll('.sun button').forEach((b,i)=>{b.setAttribute('aria-pressed',i===city);b.querySelector('time').textContent=clock(hr(C[i][1]))});
 };
 $('sun').insertAdjacentHTML('afterbegin',C.map(c=>`<button type="button">${c[0]}<time></time></button>`).join(''));
 document.querySelectorAll('.sun button').forEach((b,i)=>b.onclick=()=>{city=i;live=true;hour=hr(C[i][1]);set();kick()});
 $('hour').oninput=e=>{live=false;hour=+e.target.value;set();kick()};
+// once a visit, on the homepage, the sun drifts a little by itself and the light goes with it
+const hint=()=>{let seen;try{seen=sessionStorage.nudged}catch(e){}if(still||seen||!live||!$('greet')||scrollY>80)return;
+  const dark=h=>Math.abs(sunAt(C[city],h))>1.04,n=dark(hour),way=[sunAt(C[city],hour)<0?2.2:-2.2,sunAt(C[city],hour)<0?-2.2:2.2].find(d=>hour+d>0&&hour+d<23.9&&dark(hour+d)===n);if(!way)return;
+  let t0,off=false;const stop=()=>{off=true};['pointerdown','keydown'].forEach(k=>addEventListener(k,stop,{once:true,capture:true}));
+  const step=t=>{t0??=t;const k=Math.min(1,(t-t0)/4200);if(off||!live){set();return}
+    const h=hour+way*(1-Math.cos(k*2*Math.PI))/2;place(h);if(!n)tgt.a=sunAt(C[city],h);
+    if(k<1)requestAnimationFrame(step);else{set();try{sessionStorage.nudged=1}catch(e){}}};requestAnimationFrame(step)};
+setTimeout(hint,1800);
 setInterval(()=>{if(live)hour=hr(C[city][1]);set()},30000);
 
 /* ── what stands between the sun and the wall ── */
