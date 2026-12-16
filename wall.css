@@ -131,7 +131,7 @@ nav a[aria-current]{text-decoration:underline}
 .page .sec{padding-block:clamp(34px,3.6vw,58px)}
 .wide{max-width:26em;margin-top:.7em}
 .about .text{columns:2;column-gap:4vw}
-.about .text p{margin-top:1em;break-inside:avoid}
+.about .text p{margin:0 0 1em;break-inside:avoid}
 .about .text .say{column-span:all;max-width:24em;margin:0 0 1.3em;font-size:clamp(23px,2.1vw,32px);line-height:1.28}
 .about .text .pull{font:italic 300 var(--aside)/1.34 Playfair,Didot,serif;border-block:1px solid var(--rule);padding-block:.75em .85em;margin-block:1.2em;text-wrap:balance}.about .pull em{font-style:normal}
 dl div{border-top:1px solid var(--rule);padding:10px 0 12px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,5fr);gap:20px}dt{font-weight:650}dd{margin:0}
@@ -301,10 +301,12 @@ dl div{border-top:1px solid var(--rule);padding:10px 0 12px;display:grid;grid-te
   .doing li a{transition:transform .5s cubic-bezier(.2,.7,.2,1),opacity .4s}
   .doing .now{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
   .jackets{display:flex;gap:1.6vw;position:absolute;z-index:2;top:50%;left:calc(clamp(28px,3vw,46px)*4.6);pointer-events:none;transform:translateY(-50%)}
-  .jackets svg{flex:none;width:clamp(104px,10.4vw,160px);height:auto;box-shadow:var(--sx) 26px 38px -6px #1d081459,calc(var(--sx)*.25) 5px 9px #1d081440;opacity:0;transform:translateY(26px) rotate(0);transition:opacity .35s,transform .6s cubic-bezier(.2,.7,.2,1)}
+  .jackets svg{flex:none;width:clamp(84px,10.4vw,160px);height:auto;box-shadow:var(--sx) 26px 38px -6px #1d081459,calc(var(--sx)*.25) 5px 9px #1d081440;opacity:0;transform:translateY(26px) rotate(0);transition:opacity .35s,transform .6s cubic-bezier(.2,.7,.2,1)}
   .night .jackets svg{filter:brightness(.88)}
   :is(a:hover,a:focus-visible)+.jackets svg{opacity:1;transform:rotate(-2deg)}
   :is(a:hover,a:focus-visible)+.jackets svg+svg{transform:translateY(14px) rotate(1.5deg);transition-delay:.08s}
+  :is(a:hover,a:focus-visible)+.jackets svg:nth-child(3){transform:translateY(-4px) rotate(-1.2deg);transition-delay:.16s}
+  :is(a:hover,a:focus-visible)+.jackets svg:nth-child(4){transform:translateY(10px) rotate(2deg);transition-delay:.24s}
   .doing ul:has(a[href="#reading"]:is(:hover,:focus-visible)) li>a:not([href="#reading"]){opacity:.16}
 }
 @media(prefers-reduced-motion:reduce){.jackets svg{transition:none!important}}
